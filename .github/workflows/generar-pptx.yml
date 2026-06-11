@@ -1,0 +1,41 @@
+name: Generar Presentacion PPTX
+
+# Se ejecuta automaticamente al hacer push y tambien de forma manual
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'generar_presentacion.py'
+      - 'requirements.txt'
+      - '.github/workflows/generar-pptx.yml'
+  workflow_dispatch:        # Permite ejecutarlo manualmente desde la pestana Actions
+
+jobs:
+  build:
+    name: Construir presentacion
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Descargar el repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Instalar dependencias
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Generar la presentacion
+        run: python generar_presentacion.py
+
+      - name: Publicar PPTX como artifact descargable
+        uses: actions/upload-artifact@v4
+        with:
+          name: Control_de_Tiempos_Heineken
+          path: Control_de_Tiempos_Heineken.pptx
+          if-no-files-found: error
+          retention-days: 90
